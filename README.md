@@ -87,20 +87,22 @@ bash download_models.sh mirror     # hf-mirror.com
 | # | Notebook | Status on this branch |
 |---|---|---|
 | 01–05 | classification / YOLO / FastSAM / pose / seg | **Ready** — pure Python (`rknn3.py`) |
-| 06–17 | RAFT / depth / CLIP / VLM / ASR / TTS / … | Need **aarch64** model-zoo demos (`demo_aarch64.tar.gz`) |
+| 06–17 | RAFT / depth / CLIP / VLM / ASR / TTS / … | **Ready** — C++ demos built as `demo_aarch64.tar.gz` from model-zoo **V1.2.0** |
 
 06–17 still call prebuilt C++ demos from
-[rknn3-model-zoo](https://github.com/airockchip/rknn3-model-zoo). HF currently
-ships `demo_x86_64.tar.gz` for PC hosts. On RK3576, build locally:
+[rknn3-model-zoo](https://github.com/airockchip/rknn3-model-zoo). HF still
+ships `demo_x86_64.tar.gz` for PC; this branch remaps downloads to
+`demo_aarch64.tar.gz`. Rebuild / repack locally:
 
 ```bash
-# example — adjust demo name per examples/
-./build-linux.sh -t rk3576 -a aarch64 -d <DemoName>
-# pack the install/<platform>/... tree as demo_aarch64.tar.gz
-# into the notebook's demos/<name>/ directory (or publish to HF)
+export RKNN3_MODEL_ZOO=/path/to/rknn3-model-zoo   # V1.2.0+
+export GCC_COMPILER=/path/to/aarch64-none-linux-gnu
+bash scripts/build_pack_demo_aarch64.sh
+# writes demos/<slot>/demo_aarch64.tar.gz (gitignored)
 ```
 
-Until those archives exist, use **01–05** for board bring-up.
+Place the archives under `demos/<slot>/` before running 06–17 (or publish
+them to the matching HF repos as `demo_aarch64.tar.gz`).
 
 ## Repository layout
 
@@ -112,6 +114,7 @@ Until those archives exist, use **01–05** for board bring-up.
 ├── nb_demo.py          # C++ demo runner / display helpers
 ├── vision_post.py      # YOLO/FastSAM pre/post
 ├── download_models.sh
+├── scripts/build_pack_demo_aarch64.sh  # V1.2.0 cross-build + pack
 ├── _build_notebooks.py
 ├── models/  datasets/  demos/
 ```

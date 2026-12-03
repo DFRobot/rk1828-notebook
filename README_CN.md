@@ -78,17 +78,21 @@ bash download_models.sh mirror
 | # | Notebook | 本分支状态 |
 |---|---|---|
 | 01–05 | 分类 / YOLO / FastSAM / pose / seg | **可用** — 纯 Python（`rknn3.py`） |
-| 06–17 | 双目 / 深度 / CLIP / VLM / ASR / TTS 等 | 需要 **aarch64** model-zoo demo（`demo_aarch64.tar.gz`） |
+| 06–17 | 双目 / 深度 / CLIP / VLM / ASR / TTS 等 | **可用** — 已用 model-zoo **V1.2.0** 交叉编译 `demo_aarch64.tar.gz` |
 
 06–17 仍跑 [rknn3-model-zoo](https://github.com/airockchip/rknn3-model-zoo)
-预编译 C++ demo。HF 上目前多为 PC 用的 `demo_x86_64.tar.gz`。板端可本地编：
+预编译 C++ demo。HF 上仍是 PC 的 `demo_x86_64.tar.gz`；本分支下载时会改写成
+`demo_aarch64.tar.gz`。本地重编：
 
 ```bash
-./build-linux.sh -t rk3576 -a aarch64 -d <DemoName>
-# 将 install 产物打成 demo_aarch64.tar.gz，放到 demos/<name>/
+export RKNN3_MODEL_ZOO=/path/to/rknn3-model-zoo   # V1.2.0+
+export GCC_COMPILER=/path/to/aarch64-none-linux-gnu
+bash scripts/build_pack_demo_aarch64.sh
+# 输出 demos/<slot>/demo_aarch64.tar.gz（gitignore）
 ```
 
-在 aarch64 demo 就绪前，先用 **01–05** 做联调。
+跑 06–17 前把包放到 `demos/<slot>/`，或上传到对应 HF 仓库的
+`demo_aarch64.tar.gz`。
 
 ## 目录结构
 
