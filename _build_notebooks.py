@@ -68,13 +68,18 @@ def files_literal(files, indent="    "):
 ENV_MD = md("""
 ## 0. Environment check
 
-Make sure the RKNN3 runtime (`librknn3_api.so`) and the RK1828 device are ready.
-If this fails, install the driver/runtime first (the `rknn3-rk182x` DEB package)
-and check with `sudo rknn-smi info` that the RK1828 shows up.
+**Host: RK3576 (aarch64)** · **Accelerator: RK1828 (PCIe)**
+
+Make sure the RKNN3 runtime (`librknn3_api.so`) and the RK1828 device are ready
+on the board. If this fails, install/enable the arm64 `rknn3-rk182x` stack
+(`pcie-rkep` + `rknn3.service`) and check with `sudo rknn-smi info`.
 """)
 
 ENV_CODE = code("""
 from rknn3 import get_lib, find_devices
+from nb_host import check_host
+
+check_host(strict_aarch64=True)
 
 _ = get_lib()  # loads /usr/lib/librknn3_api.so; failure means the runtime is not installed
 
@@ -110,6 +115,7 @@ FILES = {files_literal(files)}
         code("""
 from nb_download import ensure_files
 
+# remaps demo_*.tar.gz to the host arch (aarch64 -> demo_aarch64.tar.gz)
 ensure_files(FILES, "hf")
 """),
     ]
@@ -118,31 +124,27 @@ ensure_files(FILES, "hf")
 EXTRACT_MD = md("""
 ## 2. Extract the prebuilt demo
 
-`demo_x86_64.tar.gz` contains the official x86_64 C++ demo and its runtime
-libraries (`lib/`). Hugging Face does not host raw executables, so they are
-shipped as a tarball; extract once (re-running skips automatically).
+On this **rk3576** branch the host is aarch64, so the archive is
+`demo_aarch64.tar.gz` (not the x86 `demo_x86_64.tar.gz` from master).
+Pack the official [rknn3-model-zoo](https://github.com/airockchip/rknn3-model-zoo)
+build (`-t rk3576 -a aarch64`) as that tarball if Hugging Face does not
+host it yet. Extract once (re-running skips automatically).
 
 > **Why a C++ demo instead of pure Python?**
 > Notebooks 01-05 (classification / detection / FastSAM / pose / segmentation)
 > are a single model with one forward pass and simple post-processing, so they
 > walk through everything in Python (`rknn3.py`). This demo's pipeline is far
 > more complex — chained models, tokenizer, KV cache, sliding-window /
-> streaming state, hundreds of lines of orchestration — reimplementing it in
-> Python would be costly and risk diverging from the official behavior.
-> So we run the official `rknn3-model-zoo` C++ demo directly; source code:
-> [github.com/airockchip/rknn3-model-zoo](https://github.com/airockchip/rknn3-model-zoo)
-> under `examples/`.
+> streaming state — so we run the official model-zoo C++ demo directly.
 """)
 
 
 def extract_cells(demo_dirs):
-    body = "\n".join(f'extract_tarball("{d}/demo_x86_64.tar.gz", "{d}")'
-                     for d in demo_dirs)
-    dirs_literal = "{" + ", ".join(f'"{d}"' for d in demo_dirs) + "}"
+    body = "\n".join(f'extract_demo_tarball("{d}")' for d in demo_dirs)
     return [
         EXTRACT_MD,
         code(f"""
-from nb_download import extract_tarball
+from nb_download import extract_demo_tarball
 
 {body}
 """),
