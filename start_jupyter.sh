@@ -1,5 +1,19 @@
 #!/bin/bash
-# 在本仓库目录启动 Jupyter Lab，监听 0.0.0.0:8888（局域网可访问）
-# 访问方式：http://<本机IP>:8888/?token=<启动日志里的 token>
-cd "$(dirname "$0")"
-exec jupyter lab --ip=0.0.0.0 --no-browser "$@"
+# Start Jupyter Lab from this directory (LAN, no token — board bring-up).
+# Open: http://<board-ip>:8888/lab
+set -euo pipefail
+ROOT="$(cd "$(dirname "$0")" && pwd)"
+cd "$ROOT"
+
+# Ignore ~/.jupyter old NotebookApp settings (wrong root_dir / port / token).
+export JUPYTER_CONFIG_DIR="${JUPYTER_CONFIG_DIR:-/tmp/rk1828-notebook-jupyter-config}"
+mkdir -p "$JUPYTER_CONFIG_DIR"
+
+exec jupyter lab \
+  --ip=0.0.0.0 \
+  --port=8888 \
+  --no-browser \
+  --ServerApp.root_dir="$ROOT" \
+  --IdentityProvider.token='' \
+  --ServerApp.password='' \
+  "$@"
