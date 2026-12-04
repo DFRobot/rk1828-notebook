@@ -1950,7 +1950,8 @@ quantized, measured 76.7 ms prefill per sentence; paraphrase cosine similarity
 ## 3. Enter sentences and encode
 
 One sentence per line. The demo encodes one sentence per run and writes the
-1024-dim float32 vector to `embedding_out.bin`.
+embedding vector to `output.npy` (model-zoo V1.2.0; older packs used
+`embedding_out.bin`).
 """),
         code("""
 import ipywidgets as widgets
@@ -1966,9 +1967,22 @@ display(w_texts)
 print("Then keep running downwards ▼")
 """),
         code("""
+import os
 import numpy as np
 
 DEMO = "demos/qwen3_embedding"
+
+def load_embedding(demo_dir):
+    """Read vector written by the C++ demo (V1.2.0: output.npy; legacy: embedding_out.bin)."""
+    npy = os.path.join(demo_dir, "output.npy")
+    raw = os.path.join(demo_dir, "embedding_out.bin")
+    if os.path.exists(npy):
+        return np.asarray(np.load(npy), dtype=np.float32).reshape(-1)
+    if os.path.exists(raw):
+        return np.fromfile(raw, dtype=np.float32)
+    raise FileNotFoundError(
+        f"no embedding file under {demo_dir} (expected output.npy or embedding_out.bin)")
+
 texts = [t.strip() for t in w_texts.value.splitlines() if t.strip()]
 embs = []
 for t in texts:
@@ -1977,7 +1991,7 @@ for t in texts:
               "model/Qwen3-Embedding-0.6B.tokenizer.gguf",
               "model/Qwen3-Embedding-0.6B.embed.bin",
               "0xff", t], DEMO)
-    embs.append(np.fromfile(f"{DEMO}/embedding_out.bin", dtype=np.float32))
+    embs.append(load_embedding(DEMO))
 embs = np.stack(embs)
 print("embedding matrix:", embs.shape)
 """),
