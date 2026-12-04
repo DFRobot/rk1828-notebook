@@ -9,20 +9,36 @@ from PIL import Image, ImageDraw, ImageFont
 # ---------------------------------------------------------------- plotting
 
 def setup_cjk_font():
-    """Configure a CJK-capable matplotlib font (keeps default if none found)."""
+    """Configure a CJK-capable matplotlib font (keeps default if none found).
+
+    WenQuanYi Zen Hei only ships weight 500 (medium), so requesting the
+    default ``normal`` (400) prints a harmless warning on every Axes. Prefer
+    Noto when present; otherwise pin weight to medium for WenQuanYi.
+    """
     import matplotlib
     from matplotlib import font_manager
-    # matplotlib registers only the first face of a .ttc (usually JP);
-    # JP fonts also contain simplified-Chinese glyphs
-    for f in ("Noto Sans CJK JP", "Noto Serif CJK JP",
-              "Noto Sans CJK SC", "Noto Serif CJK SC",
-              "WenQuanYi Zen Hei", "WenQuanYi Micro Hei"):
+
+    # Prefer fonts with a real "normal" weight when the image has them.
+    candidates = (
+        "Noto Sans CJK SC", "Noto Sans CJK JP",
+        "Noto Serif CJK SC", "Noto Serif CJK JP",
+        "WenQuanYi Micro Hei", "WenQuanYi Zen Hei",
+    )
+    chosen = None
+    for name in candidates:
         try:
-            font_manager.findfont(f, fallback_to_default=False)
-            matplotlib.rcParams["font.sans-serif"] = [f, "DejaVu Sans"]
+            font_manager.findfont(name, fallback_to_default=False)
+            chosen = name
             break
         except Exception:  # noqa: BLE001
             continue
+    if chosen:
+        matplotlib.rcParams["font.sans-serif"] = [chosen, "DejaVu Sans"]
+        if chosen.startswith("WenQuanYi"):
+            # Zen Hei / Micro Hei TTC: only medium (500) is available
+            matplotlib.rcParams["font.weight"] = 500
+            matplotlib.rcParams["axes.titleweight"] = 500
+            matplotlib.rcParams["axes.labelweight"] = 500
     matplotlib.rcParams["axes.unicode_minus"] = False
 
 
