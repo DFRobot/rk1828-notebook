@@ -83,7 +83,7 @@ the dropdown; files that already exist are skipped automatically:
 | **HF-Mirror** (default) | `hf-mirror.com` | Direct access in China, faster |
 | **Hugging Face** | `huggingface.co` | Overseas or behind a proxy |
 
-All models are hosted at [huggingface.co/qhddz](https://huggingface.co/qhddz).
+All models are hosted at [huggingface.co/DFRobot](https://huggingface.co/DFRobot).
 To download everything from the command line (~25 GB):
 
 ```bash

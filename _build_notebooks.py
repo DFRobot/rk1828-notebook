@@ -2,7 +2,7 @@
 """重建 rk1828-notebook 下全部 16 个 notebook。
 
 用法: python3 _build_notebooks.py
-依赖: /home/ubuntu/hugging_face/ 下的 qhddz HF 仓库（用于枚举每个仓库的文件列表，
+依赖: /home/ubuntu/hugging_face/ 下的 DFRobot HF 仓库（用于枚举每个仓库的文件列表，
      生成 notebook 第一步"下载模型"的 FILES 清单）。
 
 每个 notebook 统一结构:
@@ -90,7 +90,7 @@ def download_cells(files, intro=None):
     md_src = """
 ## 1. 下载模型
 
-本 demo 的模型文件托管在 Hugging Face（`qhddz` 账号）。
+本 demo 的模型文件托管在 Hugging Face（`DFRobot` 账号）。
 **先用下拉框选择下载源**，再运行下一个单元格开始下载：
 
 - **HF-Mirror 国内镜像**：`hf-mirror.com`，国内直连，推荐
