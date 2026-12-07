@@ -2,7 +2,7 @@
 """Regenerate all 17 notebooks under rk1828-notebook (English edition).
 
 Usage: python3 _build_notebooks.py
-Depends on the qhddz HF repos under /home/ubuntu/hugging_face/ (used to
+Depends on the DFRobot HF repos under /home/ubuntu/hugging_face/ (used to
 enumerate each repo's file list for the "download models" first step).
 
 Every notebook shares the same structure:
@@ -96,7 +96,7 @@ def download_cells(files, intro=None):
     md_src = """
 ## 1. Download models
 
-The models for this demo are hosted on Hugging Face (account `qhddz`) and are
+The models for this demo are hosted on Hugging Face (account `DFRobot`) and are
 downloaded directly from **huggingface.co**. Run the next cell to start.
 
 > Files that already exist (and are non-empty) are **skipped automatically** —
@@ -115,7 +115,7 @@ FILES = {files_literal(files)}
         code("""
 from nb_download import ensure_files
 
-# remaps demo_*.tar.gz to the host arch (aarch64 -> demo_aarch64.tar.gz)
+# remaps demo_*.tar.gz to the host arch (aarch64 -> demo_rk3576_aarch64.tar.gz)
 ensure_files(FILES, "hf")
 """),
     ]
@@ -125,7 +125,7 @@ EXTRACT_MD = md("""
 ## 2. Extract the prebuilt demo
 
 On this **rk3576** branch the host is aarch64, so the archive is
-`demo_aarch64.tar.gz` (not the x86 `demo_x86_64.tar.gz` from master).
+`demo_rk3576_aarch64.tar.gz` (not the x86 `demo_x86_64.tar.gz` from master).
 Pack the official [rknn3-model-zoo](https://github.com/airockchip/rknn3-model-zoo)
 build (`-t rk3576 -a aarch64`) as that tarball if Hugging Face does not
 host it yet. Extract once (re-running skips automatically).

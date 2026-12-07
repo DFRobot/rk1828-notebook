@@ -63,7 +63,7 @@ bash start_jupyter.sh          # 0.0.0.0:8888
 
 ## 模型下载
 
-第一步从 **huggingface.co**（`qhddz`）下载；已存在则跳过。
+第一步从 **huggingface.co**（`DFRobot`）下载；已存在则跳过。
 
 ```bash
 bash download_models.sh
@@ -71,28 +71,28 @@ bash download_models.sh mirror
 ```
 
 `ensure_files` 会按主机架构改写 `demo_*.tar.gz`（本分支为
-`demo_aarch64.tar.gz`）。
+`demo_rk3576_aarch64.tar.gz`）。
 
 ## 在 RK3576 主机上的状态
 
 | # | Notebook | 本分支状态 |
 |---|---|---|
 | 01–05 | 分类 / YOLO / FastSAM / pose / seg | **可用** — 纯 Python（`rknn3.py`） |
-| 06–17 | 双目 / 深度 / CLIP / VLM / ASR / TTS 等 | **可用** — 已用 model-zoo **V1.2.0** 交叉编译 `demo_aarch64.tar.gz` |
+| 06–17 | 双目 / 深度 / CLIP / VLM / ASR / TTS 等 | **可用** — 已用 model-zoo **V1.2.0** 交叉编译 `demo_rk3576_aarch64.tar.gz` |
 
 06–17 仍跑 [rknn3-model-zoo](https://github.com/airockchip/rknn3-model-zoo)
 预编译 C++ demo。HF 上仍是 PC 的 `demo_x86_64.tar.gz`；本分支下载时会改写成
-`demo_aarch64.tar.gz`。本地重编：
+`demo_rk3576_aarch64.tar.gz`。本地重编：
 
 ```bash
 export RKNN3_MODEL_ZOO=/path/to/rknn3-model-zoo   # V1.2.0+
 export GCC_COMPILER=/path/to/aarch64-none-linux-gnu
 bash scripts/build_pack_demo_aarch64.sh
-# 输出 demos/<slot>/demo_aarch64.tar.gz（gitignore）
+# 输出 demos/<slot>/demo_rk3576_aarch64.tar.gz（gitignore）
 ```
 
 跑 06–17 前把包放到 `demos/<slot>/`，或上传到对应 HF 仓库的
-`demo_aarch64.tar.gz`。
+`demo_rk3576_aarch64.tar.gz`。
 
 ## 目录结构
 
@@ -108,7 +108,7 @@ bash scripts/build_pack_demo_aarch64.sh
 - **`librknn3_api.so` 加载失败**：未装 arm64 runtime 或未重启服务
 - **找不到 RK1828**：`sudo rknn-smi info`；检查 `/dev/pcie-rkep-*`、`pcie-rkep`
 - **`check_host` 失败**：当前不是 aarch64，请用 `master`（x86 PC）
-- **缺少 demo_aarch64.tar.gz**：预期情况；01–05 不受影响
+- **缺少 demo_rk3576_aarch64.tar.gz**：预期情况；01–05 不受影响
 - **core mask 报错**：RK1828 单核，用 `0x1`
 
 ## 模型来源与许可

@@ -71,7 +71,7 @@ Open any notebook and **run the cells top to bottom**.
 ## Model download
 
 The first step of every notebook downloads models from **huggingface.co**
-(`qhddz`). Existing files are skipped. Proxy example:
+(`DFRobot`). Existing files are skipped. Proxy example:
 `export https_proxy=http://<proxy>:<port>`.
 
 ```bash
@@ -80,29 +80,29 @@ bash download_models.sh mirror     # hf-mirror.com
 ```
 
 `ensure_files` remaps `demo_*.tar.gz` to the **host arch** name
-(`demo_aarch64.tar.gz` on this branch).
+(`demo_rk3576_aarch64.tar.gz` on this branch).
 
 ## Notebook status on RK3576 host
 
 | # | Notebook | Status on this branch |
 |---|---|---|
 | 01–05 | classification / YOLO / FastSAM / pose / seg | **Ready** — pure Python (`rknn3.py`) |
-| 06–17 | RAFT / depth / CLIP / VLM / ASR / TTS / … | **Ready** — C++ demos built as `demo_aarch64.tar.gz` from model-zoo **V1.2.0** |
+| 06–17 | RAFT / depth / CLIP / VLM / ASR / TTS / … | **Ready** — C++ demos built as `demo_rk3576_aarch64.tar.gz` from model-zoo **V1.2.0** |
 
 06–17 still call prebuilt C++ demos from
 [rknn3-model-zoo](https://github.com/airockchip/rknn3-model-zoo). HF still
 ships `demo_x86_64.tar.gz` for PC; this branch remaps downloads to
-`demo_aarch64.tar.gz`. Rebuild / repack locally:
+`demo_rk3576_aarch64.tar.gz`. Rebuild / repack locally:
 
 ```bash
 export RKNN3_MODEL_ZOO=/path/to/rknn3-model-zoo   # V1.2.0+
 export GCC_COMPILER=/path/to/aarch64-none-linux-gnu
 bash scripts/build_pack_demo_aarch64.sh
-# writes demos/<slot>/demo_aarch64.tar.gz (gitignored)
+# writes demos/<slot>/demo_rk3576_aarch64.tar.gz (gitignored)
 ```
 
 Place the archives under `demos/<slot>/` before running 06–17 (or publish
-them to the matching HF repos as `demo_aarch64.tar.gz`).
+them to the matching HF repos as `demo_rk3576_aarch64.tar.gz`).
 
 ## Repository layout
 
@@ -124,7 +124,7 @@ them to the matching HF repos as `demo_aarch64.tar.gz`).
 - **`librknn3_api.so` fails to load**: arm64 runtime not installed / services not restarted
 - **No RK1828 device found**: `sudo rknn-smi info`; check `/dev/pcie-rkep-*` and `pcie-rkep` module
 - **`check_host` fails**: you are not on aarch64 — use `master` on x86 PC
-- **demo_aarch64.tar.gz missing**: expected until model-zoo aarch64 packages are published; 01–05 still work
+- **demo_rk3576_aarch64.tar.gz missing**: expected until model-zoo aarch64 packages are published; 01–05 still work
 - **Core mask errors**: RK1828 has a single NPU core — use `0x1`
 
 ## Model sources and licenses

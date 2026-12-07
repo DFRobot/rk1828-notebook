@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """Shared model-download helper for the notebooks.
 
-All models are hosted on Hugging Face under the qhddz account. Two mirrors
+All models are hosted on Hugging Face under the DFRobot account. Two mirrors
 are supported:
 
 - ``hf``     : https://huggingface.co  (official)
@@ -21,8 +21,8 @@ import shutil
 import urllib.request
 
 SOURCES = {
-    "hf": "https://huggingface.co/qhddz",
-    "mirror": "https://hf-mirror.com/qhddz",
+    "hf": "https://huggingface.co/DFRobot",
+    "mirror": "https://hf-mirror.com/DFRobot",
 }
 DEFAULT_SOURCE = "hf"
 
@@ -124,7 +124,7 @@ def ensure_files(files, source=DEFAULT_SOURCE, quiet=False, remap_demos=True):
                 print(f"  !! demo archive not on HF yet: {remote}")
                 print("     Notebooks 01-05 (Python) work without it.")
                 print("     For 06-17: build aarch64 demos from rknn3-model-zoo")
-                print("     (-t rk3576 -a aarch64) and place as demo_aarch64.tar.gz")
+                print("     (-t rk3576 -a aarch64) and place as demo_rk3576_aarch64.tar.gz")
                 print(f"     under {os.path.dirname(local) or '.'}/")
                 raise RuntimeError(
                     f"host demo tarball missing: {remote}\n{e}") from e

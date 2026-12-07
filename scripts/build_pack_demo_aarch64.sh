@@ -1,6 +1,6 @@
 #!/bin/bash
 # Cross-build rknn3-model-zoo demos for RK3576 host (aarch64) and pack
-# demo_aarch64.tar.gz for notebooks 06-17.
+# demo_rk3576_aarch64.tar.gz for notebooks 06-17.
 #
 # Prerequisites:
 #   - RKNN3_MODEL_ZOO: path to airockchip/rknn3-model-zoo (V1.2.0+)
@@ -85,20 +85,20 @@ for demo in "${!MAP[@]}"; do
   fi
   dest="$ROOT/demos/$slot"
   mkdir -p "$dest"
-  echo "==== pack $(basename "$src") -> demos/$slot/demo_aarch64.tar.gz ===="
-  (cd "$src" && tar -czf "$dest/demo_aarch64.tar.gz" \
+  echo "==== pack $(basename "$src") -> demos/$slot/demo_rk3576_aarch64.tar.gz ===="
+  (cd "$src" && tar -czf "$dest/demo_rk3576_aarch64.tar.gz" \
       --exclude='*.rknn' --exclude='*.weight' --exclude='*.rkllm' .)
-  ls -lh "$dest/demo_aarch64.tar.gz"
+  ls -lh "$dest/demo_rk3576_aarch64.tar.gz"
 done
 
 # Qwen3-VL 4B uses the same host binary package
-if [[ -f "$ROOT/demos/qwen3_vl_2b/demo_aarch64.tar.gz" ]]; then
+if [[ -f "$ROOT/demos/qwen3_vl_2b/demo_rk3576_aarch64.tar.gz" ]]; then
   mkdir -p "$ROOT/demos/qwen3_vl_4b"
-  cp -a "$ROOT/demos/qwen3_vl_2b/demo_aarch64.tar.gz" \
-        "$ROOT/demos/qwen3_vl_4b/demo_aarch64.tar.gz"
+  cp -a "$ROOT/demos/qwen3_vl_2b/demo_rk3576_aarch64.tar.gz" \
+        "$ROOT/demos/qwen3_vl_4b/demo_rk3576_aarch64.tar.gz"
 fi
 
 echo "==== packs ===="
-ls -lh "$ROOT"/demos/*/demo_aarch64.tar.gz 2>/dev/null || true
+ls -lh "$ROOT"/demos/*/demo_rk3576_aarch64.tar.gz 2>/dev/null || true
 echo "done (fail_count=$FAIL)"
 exit 0

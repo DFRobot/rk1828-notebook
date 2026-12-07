@@ -9,7 +9,7 @@ import platform
 # Preferred C++ demo archive names shipped next to models on Hugging Face
 # (or placed manually after building rknn3-model-zoo).
 _DEMO_ARCHIVES = {
-    "aarch64": ("demo_aarch64.tar.gz", "demo_rk3576_aarch64.tar.gz"),
+    "aarch64": ("demo_rk3576_aarch64.tar.gz", "demo_aarch64.tar.gz"),
     "x86_64": ("demo_x86_64.tar.gz",),
 }
 
