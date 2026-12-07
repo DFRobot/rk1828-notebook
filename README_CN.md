@@ -76,7 +76,7 @@ Jupyter 已配置为监听 `0.0.0.0:8888`，局域网内其他机器可直接访
 | **HF-Mirror 国内镜像**（默认推荐） | `hf-mirror.com` | 国内直连，速度快 |
 | **Hugging Face 官方** | `huggingface.co` | 海外或已有代理 |
 
-模型全部托管在 [huggingface.co/qhddz](https://huggingface.co/qhddz)。
+模型全部托管在 [huggingface.co/DFRobot](https://huggingface.co/DFRobot)。
 也可以命令行一次性下载全部模型（约 25GB）：
 
 ```bash

@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """notebook 共用的模型下载模块。
 
-所有模型托管在 Hugging Face 的 qhddz 账号下，支持两个下载源：
+所有模型托管在 Hugging Face 的 DFRobot 账号下，支持两个下载源：
 
 - ``hf``     : https://huggingface.co  （官方，海外/有代理时用）
 - ``mirror`` : https://hf-mirror.com   （国内镜像，直连更快）
@@ -21,8 +21,8 @@ import shutil
 import urllib.request
 
 SOURCES = {
-    "mirror": "https://hf-mirror.com/qhddz",
-    "hf": "https://huggingface.co/qhddz",
+    "mirror": "https://hf-mirror.com/DFRobot",
+    "hf": "https://huggingface.co/DFRobot",
 }
 DEFAULT_SOURCE = "mirror"
 
