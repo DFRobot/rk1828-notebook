@@ -2,7 +2,7 @@
 """Regenerate all 17 notebooks under rk1828-notebook (English edition).
 
 Usage: python3 _build_notebooks.py
-Depends on the qhddz HF repos under /home/ubuntu/hugging_face/ (used to
+Depends on the DFRobot HF repos under /home/ubuntu/hugging_face/ (used to
 enumerate each repo's file list for the "download models" first step).
 
 Every notebook shares the same structure:
@@ -91,7 +91,7 @@ def download_cells(files, intro=None):
     md_src = """
 ## 1. Download models
 
-The models for this demo are hosted on Hugging Face (account `qhddz`) and are
+The models for this demo are hosted on Hugging Face (account `DFRobot`) and are
 downloaded directly from **huggingface.co**. Run the next cell to start.
 
 > Files that already exist (and are non-empty) are **skipped automatically** —

@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """Shared model-download helper for the notebooks.
 
-All models are hosted on Hugging Face under the qhddz account. Two mirrors
+All models are hosted on Hugging Face under the DFRobot account. Two mirrors
 are supported:
 
 - ``hf``     : https://huggingface.co  (official)
@@ -21,8 +21,8 @@ import shutil
 import urllib.request
 
 SOURCES = {
-    "hf": "https://huggingface.co/qhddz",
-    "mirror": "https://hf-mirror.com/qhddz",
+    "hf": "https://huggingface.co/DFRobot",
+    "mirror": "https://hf-mirror.com/DFRobot",
 }
 DEFAULT_SOURCE = "hf"
 

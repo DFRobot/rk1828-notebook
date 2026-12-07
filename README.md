@@ -81,7 +81,7 @@ re-running never downloads twice. If your network cannot reach
 huggingface.co, set a proxy before starting Jupyter, e.g.
 `export https_proxy=http://<your-proxy>:<port>`.
 
-All models are hosted at [huggingface.co/qhddz](https://huggingface.co/qhddz).
+All models are hosted at [huggingface.co/DFRobot](https://huggingface.co/DFRobot).
 To download everything from the command line (~25 GB):
 
 ```bash
