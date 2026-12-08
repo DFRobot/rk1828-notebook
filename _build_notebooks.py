@@ -12,12 +12,20 @@ Every notebook shares the same structure:
 """
 import json
 import os
+import tarfile
 
 HF_DIR = os.environ.get("HF_DIR", "/home/ubuntu/hugging_face")
 OUT_DIR = os.path.dirname(os.path.abspath(__file__))
 
 EXCLUDE = {".gitattributes", "README.md", "output.npy", "out.wav",
            "convert_left.jpg", "convert_right.jpg"}
+
+# demo_*.tar.gz already packs binary/libs/samples/espeak (weights stay separate)
+_DEMO_TAR_NAMES = (
+    "demo_rk3576_aarch64.tar.gz",
+    "demo_aarch64.tar.gz",
+    "demo_x86_64.tar.gz",
+)
 
 
 # ---------------------------------------------------------------- helpers
@@ -55,6 +63,53 @@ def repo_files(repo, dest_prefix):
                 continue
             rel = os.path.relpath(os.path.join(dirpath, fn), root)
             out.append((repo, rel, os.path.join(dest_prefix, rel)))
+    return out
+
+
+def _demo_tar_members(demo_dir):
+    """Relative paths packed inside demos/<slot>/demo_*.tar.gz, if present."""
+    for name in _DEMO_TAR_NAMES:
+        path = os.path.join(OUT_DIR, demo_dir, name)
+        if not os.path.isfile(path):
+            continue
+        with tarfile.open(path) as tf:
+            return {m.name.lstrip("./") for m in tf.getmembers() if m.isfile()}
+    return set()
+
+
+def omit_packaged_demo_files(files):
+    """Drop HF loose files that are already inside demo_*.tar.gz.
+
+    Packing leaves only ``.rknn`` / ``.weight`` / ``.rkllm`` out of the
+    archive. HF may still host the packed paths (notably VITS
+    ``model/espeak-ng-data/*``); downloading them again is redundant after
+    ``extract_demo_tarball``. Sidecars that never made it into the local
+    archive (tokenizer / embed / tokens, …) are kept.
+    """
+    members_by_demo = {}
+    out = []
+    for item in files:
+        _repo, _remote, local = item
+        base = os.path.basename(local)
+        if base.startswith("demo_") and base.endswith(".tar.gz"):
+            out.append(item)
+            continue
+        if not local.startswith("demos/"):
+            out.append(item)
+            continue
+        parts = local.split("/", 2)
+        if len(parts) < 3:
+            out.append(item)
+            continue
+        demo_dir, rel = "/".join(parts[:2]), parts[2]
+        # Always skip espeak data: it is shipped in the VITS demo tarball.
+        if rel == "model/espeak-ng-data" or rel.startswith("model/espeak-ng-data/"):
+            continue
+        if demo_dir not in members_by_demo:
+            members_by_demo[demo_dir] = _demo_tar_members(demo_dir)
+        if rel in members_by_demo[demo_dir]:
+            continue
+        out.append(item)
     return out
 
 
@@ -126,9 +181,10 @@ EXTRACT_MD = md("""
 
 On this **rk3576** branch the host is aarch64, so the archive is
 `demo_rk3576_aarch64.tar.gz` (not the x86 `demo_x86_64.tar.gz` from master).
-Pack the official [rknn3-model-zoo](https://github.com/airockchip/rknn3-model-zoo)
-build (`-t rk3576 -a aarch64`) as that tarball if Hugging Face does not
-host it yet. Extract once (re-running skips automatically).
+The tarball already includes the board binary, shared libs, sample media, and
+(for VITS) `model/espeak-ng-data/` — those are **not** downloaded again as
+loose files. Weights (`.rknn` / `.weight`) stay separate. Extract once
+(re-running skips automatically).
 
 > **Why a C++ demo instead of pure Python?**
 > Notebooks 01-05 (classification / detection / FastSAM / pose / segmentation)
@@ -1219,7 +1275,8 @@ def cpp_intro(title, body):
 # ================================================================ 06 RAFT stereo
 
 def build_06():
-    files = repo_files("raft-stereo-rknn3-rk1828", "demos/raft_stereo")
+    files = omit_packaged_demo_files(
+        repo_files("raft-stereo-rknn3-rk1828", "demos/raft_stereo"))
     cells = [
         cpp_intro("RK1828 RAFT-Stereo Disparity Demo",
                   """
@@ -1273,7 +1330,8 @@ show_new_images(DEMO, before)
 # ================================================================ 07 DA3 depth
 
 def build_07():
-    files = repo_files("depth-anything-v3-rknn3-rk1828", "demos/depth_anything_v3")
+    files = omit_packaged_demo_files(
+        repo_files("depth-anything-v3-rknn3-rk1828", "demos/depth_anything_v3"))
     cells = [
         cpp_intro("RK1828 Depth Anything V3 Multi-view Depth Demo",
                   """
@@ -1343,7 +1401,8 @@ show_images(depth_imgs[:5], max_width=320)
 # ================================================================ 08 Chinese-CLIP
 
 def build_08():
-    files = repo_files("chinese-clip-rknn3-rk1828", "demos/chinese_clip")
+    files = omit_packaged_demo_files(
+        repo_files("chinese-clip-rknn3-rk1828", "demos/chinese_clip"))
     cells = [
         cpp_intro("RK1828 Chinese-CLIP Image-Text Matching Demo",
                   """
@@ -1396,9 +1455,9 @@ run_demo(["./rknn_qaclipvit_demo",
 # ================================================================ 09 Qwen3-VL
 
 def build_09():
-    files_2b = repo_files("qwen3-vl-2b-rknn3-rk1828", "demos/qwen3_vl_2b")
-    files_4b = repo_files("qwen3-vl-4b-rknn3-rk1828", "demos/qwen3_vl_4b")
-    files = files_2b + files_4b
+    files = omit_packaged_demo_files(
+        repo_files("qwen3-vl-2b-rknn3-rk1828", "demos/qwen3_vl_2b")
+        + repo_files("qwen3-vl-4b-rknn3-rk1828", "demos/qwen3_vl_4b"))
     cells = [
         cpp_intro("RK1828 Qwen3-VL Vision-Language Model Demo",
                   """
@@ -1467,7 +1526,8 @@ run_demo(["./rknn_qwen3_vl_demo",
 # ================================================================ 10 Qwen3-ASR
 
 def build_10():
-    files = repo_files("qwen3-asr-rknn3-rk1828", "demos/qwen3_asr") + ASR_WAVS
+    files = omit_packaged_demo_files(
+        repo_files("qwen3-asr-rknn3-rk1828", "demos/qwen3_asr")) + ASR_WAVS
     cells = [
         cpp_intro("RK1828 Qwen3-ASR Speech Recognition Demo",
                   """
@@ -1530,7 +1590,8 @@ run_demo(["./rknn_qwen3_asr_demo",
 # ================================================================ 11 Whisper
 
 def build_11():
-    files = repo_files("whisper-base-rknn3-rk1828", "demos/whisper_base") + ASR_WAVS
+    files = omit_packaged_demo_files(
+        repo_files("whisper-base-rknn3-rk1828", "demos/whisper_base")) + ASR_WAVS
     cells = [
         cpp_intro("RK1828 Whisper-base Speech Recognition Demo",
                   """
@@ -1601,7 +1662,8 @@ run_demo(["./rknn_whisper_raw_demo",
 # ================================================================ 12 Paraformer
 
 def build_12():
-    files = repo_files("paraformer-rknn3-rk1828", "demos/paraformer") + ASR_WAVS
+    files = omit_packaged_demo_files(
+        repo_files("paraformer-rknn3-rk1828", "demos/paraformer")) + ASR_WAVS
     cells = [
         cpp_intro("RK1828 Paraformer Chinese ASR Demo (with hotwords)",
                   """
@@ -1687,7 +1749,8 @@ else:
 # ================================================================ 13 SenseVoice
 
 def build_13():
-    files = repo_files("sensevoice-small-rknn3-rk1828", "demos/sensevoice") + ASR_WAVS
+    files = omit_packaged_demo_files(
+        repo_files("sensevoice-small-rknn3-rk1828", "demos/sensevoice")) + ASR_WAVS
     cells = [
         cpp_intro("RK1828 SenseVoice-Small Multilingual ASR Demo",
                   """
@@ -1741,7 +1804,8 @@ run_demo(["./rknn_sensevoice_demo",
 # ================================================================ 14 forced aligner
 
 def build_14():
-    files = repo_files("qwen3-forced-aligner-rknn3-rk1828", "demos/forced_aligner")
+    files = omit_packaged_demo_files(
+        repo_files("qwen3-forced-aligner-rknn3-rk1828", "demos/forced_aligner"))
     cells = [
         cpp_intro("RK1828 Qwen3-ForcedAligner Demo",
                   """
@@ -1842,7 +1906,8 @@ plt.show()
 # ================================================================ 15 VITS TTS
 
 def build_15():
-    files = repo_files("vits-tts-rknn3-rk1828", "demos/vits_tts")
+    files = omit_packaged_demo_files(
+        repo_files("vits-tts-rknn3-rk1828", "demos/vits_tts"))
     cells = [
         cpp_intro("RK1828 VITS Text-to-Speech Demo",
                   """
@@ -1924,7 +1989,8 @@ show_audio("demos/vits_tts/out.wav")
 # ================================================================ 16 Embedding
 
 def build_16():
-    files = repo_files("qwen3-embedding-0.6b-rknn3-rk1828", "demos/qwen3_embedding")
+    files = omit_packaged_demo_files(
+        repo_files("qwen3-embedding-0.6b-rknn3-rk1828", "demos/qwen3_embedding"))
     cells = [
         cpp_intro("RK1828 Qwen3-Embedding Text Vector Demo",
                   """
@@ -1966,7 +2032,7 @@ w_texts = widgets.Textarea(
 display(w_texts)
 print("Then keep running downwards ▼")
 """),
-        code("""
+        code('''
 import os
 import numpy as np
 
@@ -1994,7 +2060,7 @@ for t in texts:
     embs.append(load_embedding(DEMO))
 embs = np.stack(embs)
 print("embedding matrix:", embs.shape)
-"""),
+'''),
         md("""
 ## 4. Cosine similarity matrix
 
@@ -2037,7 +2103,8 @@ plt.show()
 # ================================================================ 17 Reranker
 
 def build_17():
-    files = repo_files("qwen3-reranker-0.6b-rknn3-rk1828", "demos/qwen3_reranker")
+    files = omit_packaged_demo_files(
+        repo_files("qwen3-reranker-0.6b-rknn3-rk1828", "demos/qwen3_reranker"))
     cells = [
         cpp_intro("RK1828 Qwen3-Reranker Demo",
                   """
